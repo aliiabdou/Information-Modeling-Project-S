@@ -1,0 +1,76 @@
+@startuml 01_architecture
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam componentStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+top to bottom direction
+title Scene 42 - Architecture (solid arrow = synchronous REST/SQL, dashed arrow = asynchronous event)
+
+rectangle "Clients" {
+  [Web app\nproducer, AD,\nscript supervisor] as web
+  [Mobile app\nactors, crew] as mob
+  [Admin console] as adm
+}
+cloud "Identity provider\n(OIDC)" as idp
+[API Gateway\nauth check, routing] as gw
+
+rectangle "Script & Cast" as g1 {
+  [Script & Cast\nservice] as sc
+  database "cast DB" as dbsc
+}
+rectangle "Locations & Permits" as g2 {
+  [Locations\nservice] as lp
+  database "locations DB" as dblp
+}
+rectangle "Scheduling" as g3 {
+  [Scheduling\nservice] as sch
+  database "schedule DB" as dbsch
+  database "Redis cache\ntoday's call sheet" as cache
+}
+rectangle "Crew" as g4 {
+  [Crew\nservice] as crew
+  database "crew DB" as dbcrew
+}
+rectangle "Props & Continuity" as g5 {
+  [Props\nservice] as pc
+  database "props DB" as dbpc
+}
+rectangle "Notification" as g6 {
+  [Notification\nservice] as nt
+}
+queue "Message broker (RabbitMQ)" as mb
+cloud "SMS / e-mail\nprovider" as sms
+cloud "Maps API" as maps
+cloud "File storage" as fs
+
+web --> gw : REST + token
+mob --> gw : REST + token
+adm --> gw : REST + token
+gw -left-> idp : validate token
+gw --> sc : /scenes, /actors
+gw --> lp : /locations, /permits
+gw --> sch : /schedule, /call-sheets
+gw --> crew : /crew
+gw --> pc : /equipment
+
+sc --> dbsc : SQL
+lp --> dblp : SQL
+sch --> dbsch : SQL
+sch --> cache : get/put
+crew --> dbcrew : SQL
+pc --> dbpc : SQL
+sch -right-> lp : GET permit valid on date?
+lp --> maps : drive time
+lp --> fs : permit scans
+sc --> fs : script PDF
+nt --> sms : send SMS / e-mail
+
+sc ..> mb : CastChanged,\nActorUnavailabilityAdded
+crew ..> mb : CrewUnavailabilityAdded
+sch ..> mb : ActorUnavailable,\nCallSheetRevised
+mb ..> sch : CastChanged, ActorUnavailabilityAdded,\nCrewUnavailabilityAdded
+mb ..> sc : ActorUnavailable
+mb ..> nt : CallSheetRevised
+@enduml

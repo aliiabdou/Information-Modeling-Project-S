@@ -1,0 +1,43 @@
+@startuml 02_sequence_actor_unavailable
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+title Critical flow: an actor becomes unavailable [S13]
+actor "Assistant Director" as ad
+participant "Web app" as web
+participant "API Gateway" as gw
+participant "Scheduling" as sch
+database "schedule DB" as db
+queue "Broker" as mb
+participant "Script & Cast" as sc
+participant "Notification" as nt
+participant "SMS provider" as sms
+
+ad -> web : Hana Samir sick 7-8 March
+web -> gw : POST /schedule/actor-unavailable\n{actor 2, 2027-03-07..08} + token
+gw -> gw : check token, role = AD
+gw -> sch : POST /actor-unavailable
+activate sch
+sch -> db : find PLANNED scenes needing actor 2\n(local cast copy)
+db --> sch : scenes 50, 61, 45
+group one database transaction
+  sch -> db : status = POSTPONED
+  sch -> db : remove actor from call sheets 7, 8;\nstatus = REVISED
+  sch -> db : save events in outbox
+end
+sch --> gw : 200 OK: scenes 50, 61, 45 postponed;\nscene 44 can still be shot
+deactivate sch
+gw --> web : result
+web --> ad : list of affected scenes
+sch -> mb : ActorUnavailable (from outbox)
+sch -> mb : CallSheetRevised (days 7, 8)
+mb -> sc : ActorUnavailable
+sc -> sc : save actor_unavailability
+mb -> nt : CallSheetRevised
+nt -> sms : send new call times to cast of days 7, 8
+note over mb, sms
+ If Script & Cast or Notification is down, the messages wait in the broker
+ and are delivered when it is back. The AD's answer does not wait for them.
+ If Scheduling is down, the gateway returns 503 and nothing is changed.
+end note
+@enduml

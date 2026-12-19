@@ -1,0 +1,19 @@
+@startuml 07_strategy
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+title Strategy: how a person is told [S9]
+class NotificationService {
+  +notify(person, message)
+}
+interface ChannelStrategy {
+  +send(person, message)
+}
+class SmsChannel
+class EmailChannel
+class PushChannel
+NotificationService o-- ChannelStrategy : chosen from person's preference
+ChannelStrategy <|.. SmsChannel
+ChannelStrategy <|.. EmailChannel
+ChannelStrategy <|.. PushChannel
+@enduml

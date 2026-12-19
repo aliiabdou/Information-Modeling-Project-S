@@ -1,0 +1,26 @@
+@startuml 05_publish_subscribe
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+title Publish-Subscribe
+interface EventPublisher {
+  +publish(event)
+}
+interface EventHandler {
+  +handle(event)
+}
+class CallSheetRevised {
+  day
+  actorIds
+}
+class SchedulingService
+class NotificationService
+class ScriptCastService
+SchedulingService --> EventPublisher : publishes CallSheetRevised, ActorUnavailable
+EventHandler <|.. NotificationService
+EventHandler <|.. ScriptCastService
+EventPublisher ..> CallSheetRevised
+class MessageBroker <<RabbitMQ>>
+EventPublisher <|.. MessageBroker
+MessageBroker --> EventHandler : delivers to subscribers
+@enduml

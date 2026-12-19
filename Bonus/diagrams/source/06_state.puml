@@ -1,0 +1,30 @@
+@startuml 06_state
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+title State: SceneSchedule status [S8]
+class SceneSchedule {
+  -state : ScheduleState
+  +markShot()
+  +postpone()
+  +cancel()
+  +replan()
+}
+interface ScheduleState {
+  +markShot(s)
+  +postpone(s)
+  +cancel(s)
+  +replan(s)
+}
+class Planned
+class Postponed
+class Shot
+class Cancelled
+SceneSchedule o-- ScheduleState
+ScheduleState <|.. Planned
+ScheduleState <|.. Postponed
+ScheduleState <|.. Shot
+ScheduleState <|.. Cancelled
+note bottom of Shot : final: every change is refused
+note bottom of Postponed : replan() -> Planned
+@enduml

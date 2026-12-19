@@ -1,0 +1,23 @@
+@startuml 04_database_per_service
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+title Database per Service
+class SchedulingService
+class ScheduleRepository {
+  +findPlannedByActor(actorId, from, to)
+  +save(schedule)
+}
+class CastCopy <<read copy>> {
+  scene_id
+  actor_id
+}
+class ScriptCastService
+class CastRepository {
+  +findCharacters(sceneId)
+}
+SchedulingService --> ScheduleRepository : owns schedule DB
+ScheduleRepository --> CastCopy
+ScriptCastService --> CastRepository : owns cast DB
+ScriptCastService ..> SchedulingService : CastChanged event fills CastCopy
+@enduml

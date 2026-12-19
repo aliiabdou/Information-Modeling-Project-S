@@ -1,0 +1,15 @@
+-- Output of 05_tests_extras.sql on SQL Server 2022.
+Changed database context to 'Scene42Simple'.
+Test 1 PASSED: refused with "This actor is not available on that day. Remove the line or change the day."
+Test 2 PASSED: a free actor can be added.
+Test 3: scenes postponed by sp_actor_unavailable:
+shoot_date scene_number heading status
+---------- ------------ ------- ------
+2027-03-07 50 EXT. MONTAZA GARDENS - BENCH POSTPONED
+2027-03-07 61 EXT. MONTAZA GARDENS - SEA WALL POSTPONED
+2027-03-08 45 EXT. ALEXANDRIA STATION POSTPONED
+Test 3a PASSED: 3 scenes postponed (50, 61, 45).
+Test 3b PASSED: Hana removed from call sheets 7 and 8, both REVISED.
+Test 3c PASSED: scene 44 on day 8 (no Hana) is still PLANNED.
+Test 4 PASSED: refused with "to_date must be on or after from_date."
+Test 5 PASSED: refused by ck_equipment_continuity.

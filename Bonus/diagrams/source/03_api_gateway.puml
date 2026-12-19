@@ -1,0 +1,21 @@
+@startuml 03_api_gateway
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+title API Gateway
+class ApiGateway {
+  +route(request)
+  -checkToken(token)
+  -checkRole(route, role)
+}
+interface ServiceClient {
+  +forward(request)
+}
+class SchedulingClient
+class ScriptCastClient
+class CrewClient
+ApiGateway --> ServiceClient
+ServiceClient <|.. SchedulingClient
+ServiceClient <|.. ScriptCastClient
+ServiceClient <|.. CrewClient
+@enduml

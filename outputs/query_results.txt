@@ -1,0 +1,139 @@
+-- Output of 04_queries.sql on SQL Server 2022 (16.0.4335.5), on a fresh database: 99, 00, 01, 02, 03, then 04.
+Changed database context to 'Scene42Simple'.
+=== Q1. Scenes that need actor A on day D.  A = Youssef Adel (1), D = 2027-03-02.
+scene_number character_name start_time status
+------------ -------------- ---------- ------
+40 Karim 08:00:00 PLANNED
+41 Karim 11:00:00 PLANNED
+42 Karim 14:00:00 PLANNED
+24 Karim 17:00:00 PLANNED
+
+(4 rows affected)
+=== Q2. Days on which the permit of location L has expired.  L = Ramses Railway Station (2).
+day_number shoot_date location_name last_active_permit_ended
+---------- ---------- ------------- ------------------------
+6 2027-03-06 Ramses Railway Station 2027-03-03
+8 2027-03-08 Ramses Railway Station 2027-03-03
+
+(2 rows affected)
+=== Q2b. The same check for every location (also catches a REVOKED permit).
+location_name shoot_date scenes_without_permit
+------------- ---------- ---------------------
+Khan El-Khalili 2027-03-04 2
+Ramses Railway Station 2027-03-06 1
+Ramses Railway Station 2027-03-08 1
+
+(3 rows affected)
+=== Q3. Props and costumes used in scenes shot on different days (continuity).
+equipment_name equipment_type shooting_days scenes first_day last_day
+-------------- -------------- ------------- ------ --------- --------
+Karim leather jacket COSTUME 7 12 2027-03-01 2027-03-08
+Salma red scarf COSTUME 5 7 2027-03-02 2027-03-08
+Karim pocket watch PROP 4 5 2027-03-01 2027-03-07
+Asem black suit COSTUME 3 3 2027-03-04 2027-03-08
+Sealed letter PROP 2 2 2027-03-02 2027-03-06
+
+(5 rows affected)
+=== Q3b. The continuity sheet of one item: how the leather jacket (8) must look, in script order, with the shoot day.
+scene_number shoot_date continuity_note
+------------ ---------- ---------------
+3 2027-03-01 clean
+5 2027-03-01 clean
+15 2027-03-04 clean
+24 2027-03-02 clean
+33 2027-03-05 clean
+40 2027-03-02 clean
+41 2027-03-02 sleeve gets torn in this scene
+42 2027-03-02 torn left sleeve
+42 2027-03-06 torn left sleeve
+43 2027-03-06 torn left sleeve
+44 2027-03-08 torn left sleeve
+45 2027-03-08 torn left sleeve
+61 2027-03-07 torn left sleeve
+
+(13 rows affected)
+=== Q4. If actor A is unavailable for two days, which scenes on those days can still be shot?
+shoot_date scene_number heading result
+---------- ------------ ------- ------
+2027-03-07 50 EXT. MONTAZA GARDENS - BENCH BLOCKED
+2027-03-07 61 EXT. MONTAZA GARDENS - SEA WALL BLOCKED
+2027-03-08 44 INT. TRAIN CARRIAGE - CORRIDOR CAN BE SHOT
+2027-03-08 45 EXT. ALEXANDRIA STATION BLOCKED
+
+(4 rows affected)
+=== Q5. Schedule clashes: planned scenes that need an actor on a day the actor is not free.
+shoot_date scene_number actor_name character_name reason
+---------- ------------ ---------- -------------- ------
+2027-03-06 42 Tamer Fouad Asem TV series shoot
+
+(1 rows affected)
+=== Q6. Days on which an essential crew role has nobody available (the day cannot start).
+day_number shoot_date role_name
+---------- ---------- ---------
+5 2027-03-05 Sound Mixer
+8 2027-03-08 Script Supervisor
+
+(2 rows affected)
+=== Q7. The call sheet of day 2: crew call, then each actor's call time and the scenes they are in.
+shoot_date crew_call_time sheet_status actor call_time scenes
+---------- -------------- ------------ ----- --------- ------
+2027-03-02 06:30:00 ISSUED Hana Samir 06:30:00 40, 24
+2027-03-02 06:30:00 ISSUED Omar Kassem 06:30:00 40
+2027-03-02 06:30:00 ISSUED Youssef Adel 06:30:00 40, 41, 42, 24
+2027-03-02 06:30:00 ISSUED Tamer Fouad 09:30:00 41, 42
+2027-03-02 06:30:00 ISSUED Ziad Nabil 12:30:00 42
+
+(5 rows affected)
+=== Q8. Shooting order is not script order: the plan per day, with the place and the drive from the base.
+day_number start_time scene_number time_of_day location_name travel_min_from_base status
+---------- ---------- ------------ ----------- ------------- -------------------- ------
+1 08:00:00 3 DAY Old apartment - Shubra 45 SHOT
+1 11:00:00 5 DAY Old apartment - Shubra 45 SHOT
+1 14:00:00 7 NIGHT Old apartment - Shubra 45 SHOT
+1 17:00:00 90 NIGHT Old apartment - Shubra 45 SHOT
+2 08:00:00 40 DAY Ramses Railway Station 35 PLANNED
+2 11:00:00 41 DAY Ramses Railway Station 35 PLANNED
+2 14:00:00 42 DAY Ramses Railway Station 35 PLANNED
+2 17:00:00 24 DUSK Nile Corniche - Maadi 25 PLANNED
+3 09:00:00 18 DAY Studio Misr - Stage 2 0 PLANNED
+3 12:00:00 21 DAY Studio Misr - Stage 2 0 CANCELLED
+4 08:00:00 12 DAY Khan El-Khalili 40 PLANNED
+4 11:00:00 15 DAY Khan El-Khalili 40 PLANNED
+5 18:00:00 30 NIGHT Nile Corniche - Maadi 25 PLANNED
+5 20:00:00 33 NIGHT Nile Corniche - Maadi 25 PLANNED
+6 08:00:00 42 DAY Ramses Railway Station 35 PLANNED
+6 14:00:00 43 DAY Studio Misr - Stage 2 0 PLANNED
+7 10:00:00 50 DAY Montaza Gardens 180 PLANNED
+7 16:00:00 61 DUSK Montaza Gardens 180 PLANNED
+8 08:00:00 44 DAY Studio Misr - Stage 2 0 PLANNED
+8 13:00:00 45 DAY Ramses Railway Station 35 PLANNED
+
+(20 rows affected)
+=== Q9. What is not ready: scenes with no (active) schedule, and scenes with a character that is not cast yet.
+scene_number heading problem
+------------ ------- -------
+21 INT. POLICE STATION - CELL not scheduled
+42 EXT. RAMSES STATION - TRAIN CHASE character not cast: Ticket inspector
+77 INT. HOSPITAL - ROOM 12 not scheduled
+
+(3 rows affected)
+=== Q10. Truck list: vehicles and props to load for each day (planned scenes only).
+day_number equipment_type equipment_name quantity
+---------- -------------- -------------- --------
+2 PROP Karim pocket watch 1
+2 PROP Pistol replica 1
+2 PROP Sealed letter 1
+2 VEHICLE Vintage train carriage 1
+3 PROP Newspaper 2
+4 PROP Pistol replica 1
+4 PROP Spice stall dressing 1
+5 VEHICLE Motorbike 1
+5 VEHICLE Vintage sedan 1
+6 PROP Karim pocket watch 1
+6 PROP Sealed letter 1
+6 VEHICLE Vintage train carriage 1
+7 PROP Karim pocket watch 1
+8 PROP Pistol replica 1
+8 VEHICLE Vintage train carriage 1
+
+(15 rows affected)
