@@ -1,5 +1,6 @@
 -- 02_data.sql: sample data. The film, the people and all dates are fictional.
--- The sample is the first 8 shooting days (2027-03-01 to 2027-03-08) and 20 of the 120 scenes.
+-- The sample is the first 15 shooting days (2027-03-01 to 2027-03-15) and 20 of the 120 scenes.
+-- Days 1 to 8 are fully planned. Days 9 to 15 exist with a DRAFT call sheet, but no scene is scheduled on them yet.
 -- Awkward cases on purpose (each is used by a query in 04_queries.sql):
 --   * scene 42 is shot on two days (day 2 and day 6)                       [S7]
 --   * script order is not shooting order (day 1 shoots 3, 5, 7, 90)         [S7]
@@ -100,7 +101,17 @@ INSERT INTO location (location_id, location_name, city, travel_min_from_base) VA
 (3, N'Nile Corniche - Maadi',     N'Cairo',     25),
 (4, N'Khan El-Khalili',           N'Cairo',     40),
 (5, N'Old apartment - Shubra',    N'Cairo',     45),
-(6, N'Montaza Gardens',           N'Alexandria',180);
+(6, N'Montaza Gardens',           N'Alexandria',180),
+-- places of later scenes; scouted, not used in days 1 to 8 yet
+( 7, N'Abdeen Palace Square',      N'Cairo',     30),
+( 8, N'Cairo Tower',               N'Cairo',     20),
+( 9, N'Qasr El Nil Bridge',        N'Cairo',     20),
+(10, N'Al-Azhar Park',             N'Cairo',     35),
+(11, N'Downtown cafe - Talaat Harb', N'Cairo',   25),
+(12, N'Old hospital - Abbasiya',   N'Cairo',     40),
+(13, N'Desert road - km 60',       N'Giza',      70),
+(14, N'Stanley Bridge',            N'Alexandria',185),
+(15, N'Alexandria Corniche',       N'Alexandria',180);
 
 INSERT INTO permit (permit_id, location_id, permit_number, valid_from, valid_to, status) VALUES
 (1, 1, 'STU-2027-014',  '2027-02-15', '2027-04-30', 'ACTIVE'),   -- studio rental contract
@@ -110,7 +121,16 @@ INSERT INTO permit (permit_id, location_id, permit_number, valid_from, valid_to,
 (5, 4, 'CAI-KK-0301',   '2027-03-01', '2027-03-05', 'REVOKED'),  -- revoked after a complaint
 (6, 4, 'CAI-KK-0306',   '2027-03-06', '2027-03-08', 'ACTIVE'),
 (7, 5, 'CAI-SH-0220',   '2027-02-20', '2027-03-31', 'ACTIVE'),
-(8, 6, 'ALX-MZ-0307',   '2027-03-07', '2027-03-08', 'ACTIVE');
+(8, 6, 'ALX-MZ-0307',   '2027-03-07', '2027-03-08', 'ACTIVE'),
+( 9,  7, 'CAI-AB-0310', '2027-03-10', '2027-03-11', 'ACTIVE'),
+(10,  8, 'CAI-CT-0312', '2027-03-12', '2027-03-12', 'PENDING'),  -- not approved yet
+(11,  9, 'CAI-QN-0309', '2027-03-09', '2027-03-09', 'ACTIVE'),
+(12, 10, 'CAI-AP-0313', '2027-03-13', '2027-03-14', 'ACTIVE'),
+(13, 11, 'CAI-TH-0309', '2027-03-09', '2027-03-15', 'ACTIVE'),
+(14, 12, 'CAI-HA-0314', '2027-03-14', '2027-03-15', 'ACTIVE'),
+(15, 13, 'GIZ-DR-0315', '2027-03-15', '2027-03-15', 'ACTIVE'),
+(16, 14, 'ALX-SB-0320', '2027-03-20', '2027-03-21', 'PENDING'),  -- after day 15
+(17, 15, 'ALX-CO-0320', '2027-03-20', '2027-03-22', 'ACTIVE');
 
 INSERT INTO shooting_day (shooting_day_id, day_number, shoot_date, crew_call_time) VALUES
 (1, 1, '2027-03-01', '07:00'),
@@ -120,7 +140,15 @@ INSERT INTO shooting_day (shooting_day_id, day_number, shoot_date, crew_call_tim
 (5, 5, '2027-03-05', '16:00'),   -- night shoot
 (6, 6, '2027-03-06', '06:30'),
 (7, 7, '2027-03-07', '05:00'),   -- 3-hour drive to Alexandria
-(8, 8, '2027-03-08', '06:30');
+(8, 8, '2027-03-08', '06:30'),
+-- days 9 to 15: dates fixed, scenes not scheduled yet
+( 9,  9, '2027-03-09', '07:00'),
+(10, 10, '2027-03-10', '06:30'),
+(11, 11, '2027-03-11', '06:30'),
+(12, 12, '2027-03-12', '07:00'),
+(13, 13, '2027-03-13', '06:30'),
+(14, 14, '2027-03-14', '07:00'),
+(15, 15, '2027-03-15', '05:30');
 
 INSERT INTO scene_schedule (scene_schedule_id, scene_id, shooting_day_id, location_id, start_time, status) VALUES
 -- day 1: all apartment scenes together, out of script order
@@ -160,7 +188,15 @@ INSERT INTO call_sheet (call_sheet_id, shooting_day_id, status, last_updated) VA
 (5, 5, 'DRAFT',  '2027-03-01 12:00'),
 (6, 6, 'DRAFT',  '2027-03-01 12:00'),
 (7, 7, 'DRAFT',  '2027-03-01 12:00'),
-(8, 8, 'DRAFT',  '2027-03-01 12:00');
+(8, 8, 'DRAFT',  '2027-03-01 12:00'),
+-- days 9 to 15: empty DRAFT sheets; lines are added when the scenes are scheduled
+( 9,  9, 'DRAFT',  '2027-03-01 12:00'),
+(10, 10, 'DRAFT',  '2027-03-01 12:00'),
+(11, 11, 'DRAFT',  '2027-03-01 12:00'),
+(12, 12, 'DRAFT',  '2027-03-01 12:00'),
+(13, 13, 'DRAFT',  '2027-03-01 12:00'),
+(14, 14, 'DRAFT',  '2027-03-01 12:00'),
+(15, 15, 'DRAFT',  '2027-03-01 12:00');
 
 -- Call time = first scene of the actor that day minus 90 minutes (make-up and costume).
 INSERT INTO call_sheet_line (call_sheet_id, actor_id, call_time) VALUES

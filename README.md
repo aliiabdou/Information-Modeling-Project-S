@@ -1,10 +1,10 @@
 # Scene 42: Film Production Schedule
 
-**Information Modeling project (Idea 9), simple version.** A SQL Server database that plans a film shoot: scenes, cast, locations and permits, call sheets, crew, equipment and continuity.
+**Information Modeling project (Idea 9).** A SQL Server database that plans a film shoot: scenes, cast, locations and permits, call sheets, crew, equipment and continuity.
 
 > *Hana calls on the evening of day 6: she is sick for two days. Which scenes can still be shot, which must move, and whose call sheet changes?* Today that takes two hours of paper and phone calls. The database answers it in seconds.
 
-This is the simpler copy of the project: the same requirements (core + bonus), told as one story so every design choice can be traced back to the business case. The film, the company and all people are fictional.
+The whole project (core + bonus) is told as one story, so every design choice can be traced back to the business case. The film, the company and all people are fictional.
 
 **Start here:** [`00_Story_Business_Case.md`](00_Story_Business_Case.md). Tables, decisions and queries point to a paragraph tag, [S1] to [S13], in that story.
 
@@ -17,7 +17,7 @@ This is the simpler copy of the project: the same requirements (core + bonus), t
 | [`diagrams/`](diagrams) | Conceptual E-R and logical model (17 tables, in 3 areas), with the Python sources that draw them |
 | [`sql/`](sql) | SQL Server 2022 scripts |
 | [`outputs/`](outputs) | Saved results of the queries and tests |
-| [`Bonus/`](Bonus) | System design (7 pages, `.docx` and `.pdf`): 6 services, 5 patterns, critical flow, roles, diagrams |
+| [`Bonus/`](Bonus) | Bonus part, kept separate: system design (7 pages, `.docx` and `.pdf`): 6 services, 5 patterns, critical flow, roles, diagrams; [`README`](Bonus/README.md) and [`Bonus_Defence_Guide.md`](Bonus/Bonus_Defence_Guide.md) |
 | [`Team_Guide_AR.md`](Team_Guide_AR.md) | Team-only defence guide (Arabic) |
 
 ## Diagrams
@@ -39,7 +39,7 @@ sqlcmd -S localhost -E -i 04_queries.sql
 sqlcmd -S localhost -E -i 05_tests_extras.sql
 ```
 
-The database is called `Scene42Simple`, so it does not touch the `Scene42` database of the full version. To start again, run `99_drop_all.sql` first.
+The database is called `Scene42Simple`. To start again, run `99_drop_all.sql` first.
 
 ## The three required questions
 
@@ -51,14 +51,15 @@ The database is called `Scene42Simple`, so it does not touch the `Scene42` datab
 
 All 10 queries (plus Q2b and Q3b) are in [`sql/04_queries.sql`](sql/04_queries.sql). Q4 and the procedure `sp_actor_unavailable` answer the sick-actor question above.
 
-## Size compared with the full version
+## In numbers
 
-| | Full version | Simple version |
-|---|---|---|
-| Tables | 22 | 17 |
-| Views / functions / triggers / procedures | 6 / 1 / 1 / 1 | 1 / 0 / 1 / 1 |
-| Queries | 11 (+ variants) | 10 (+ 2 variants) |
-| Bonus services / patterns | 7 / 6 | 6 / 5 |
+| | |
+|---|---|
+| Tables | 17 (3NF) |
+| Sample data | 15 shooting days (1 to 15 March 2027), 15 locations, 20 of the 120 scenes |
+| View / trigger / procedure | 1 / 1 / 1 |
+| Queries | 10 (+ 2 variants), including the 3 required by Idea 9 |
+| Bonus services / patterns | 6 / 5 |
 
 ## Team
 

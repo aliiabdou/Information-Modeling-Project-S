@@ -37,6 +37,7 @@ CREATE TABLE actor (
 -- [S3] A character is a role in the script. The cast link is actor_id:
 -- one actor plays one or more characters, a character is played by one actor,
 -- and actor_id is NULL while a small role is not cast yet.
+-- Not named "character": CHARACTER is on the ISO/ODBC reserved-word list, which Microsoft advises avoiding (decision D17).
 CREATE TABLE film_character (
     character_id   INT          NOT NULL CONSTRAINT pk_film_character PRIMARY KEY,
     script_id      INT          NOT NULL CONSTRAINT fk_character_script REFERENCES script(script_id),
