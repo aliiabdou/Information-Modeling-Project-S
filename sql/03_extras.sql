@@ -35,7 +35,7 @@ END;
 GO
 
 -- [S8][S9][S13] sp_actor_unavailable: "an actor becomes unavailable: find the affected scenes and update the call sheet".
--- 1. records the unavailable days, 2. postpones the planned scenes that need the actor on those days,
+-- 1. records the unavailable shooting days, 2. postpones the planned scenes that need the actor on those days,
 -- 3. removes the actor from those days' call sheets and marks them REVISED, 4. returns the affected scenes.
 -- Everything runs in one transaction, so it is all done or nothing is done.
 CREATE PROCEDURE dbo.sp_actor_unavailable
@@ -56,18 +56,14 @@ BEGIN
 
     BEGIN TRANSACTION;
 
-    -- 1. one row per day in the range that is not recorded yet
-    ;WITH days AS (
-        SELECT @from_date AS d
-        UNION ALL
-        SELECT DATEADD(DAY, 1, d) FROM days WHERE d < @to_date
-    )
+    -- 1. one row per shooting day in the range that is not recorded yet
+    --    (unavailable_date is a foreign key to shooting_day, so only shooting days are stored)
     INSERT INTO actor_unavailability (actor_id, unavailable_date, reason)
-    SELECT @actor_id, d, @reason
-    FROM days
-    WHERE NOT EXISTS (SELECT 1 FROM actor_unavailability au
-                      WHERE au.actor_id = @actor_id AND au.unavailable_date = days.d)
-    OPTION (MAXRECURSION 366);
+    SELECT @actor_id, sd.shoot_date, @reason
+    FROM shooting_day sd
+    WHERE sd.shoot_date BETWEEN @from_date AND @to_date
+      AND NOT EXISTS (SELECT 1 FROM actor_unavailability au
+                      WHERE au.actor_id = @actor_id AND au.unavailable_date = sd.shoot_date);
 
     -- 2. planned scenes that need this actor in the range
     INSERT INTO @affected (scene_schedule_id)

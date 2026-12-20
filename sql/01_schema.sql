@@ -53,14 +53,6 @@ CREATE TABLE scene_character (
     CONSTRAINT pk_scene_character PRIMARY KEY (scene_id, character_id)
 );
 
--- [S4] Agents send the days an actor is NOT free; every other day is free.
-CREATE TABLE actor_unavailability (
-    actor_id         INT           NOT NULL CONSTRAINT fk_au_actor REFERENCES actor(actor_id),
-    unavailable_date DATE          NOT NULL,
-    reason           NVARCHAR(100) NULL,
-    CONSTRAINT pk_actor_unavailability PRIMARY KEY (actor_id, unavailable_date)
-);
-
 -- ========== 2. Places and schedule ==========
 
 -- [S5][S6] A real place we shoot at, with the drive time from the production base.
@@ -88,6 +80,16 @@ CREATE TABLE shooting_day (
     day_number      INT  NOT NULL CONSTRAINT uq_day_number UNIQUE CONSTRAINT ck_day_number CHECK (day_number > 0),
     shoot_date      DATE NOT NULL CONSTRAINT uq_shoot_date UNIQUE,
     crew_call_time  TIME(0) NOT NULL
+);
+
+-- [S4] Agents send the days an actor is NOT free; every other day is free.
+-- Only shooting days matter, so unavailable_date is a foreign key to shooting_day.shoot_date (a unique key).
+-- (This table is part of area 1, Script and cast; it is created here because it needs shooting_day.)
+CREATE TABLE actor_unavailability (
+    actor_id         INT           NOT NULL CONSTRAINT fk_au_actor REFERENCES actor(actor_id),
+    unavailable_date DATE          NOT NULL CONSTRAINT fk_au_day REFERENCES shooting_day(shoot_date),
+    reason           NVARCHAR(100) NULL,
+    CONSTRAINT pk_actor_unavailability PRIMARY KEY (actor_id, unavailable_date)
 );
 
 -- [S7][S8] Which scene is shot on which day, where, and at what time.
@@ -136,10 +138,10 @@ CREATE TABLE crew_member (
     crew_role_id   INT          NOT NULL CONSTRAINT fk_crew_role REFERENCES crew_role(crew_role_id)
 );
 
--- [S10] Days a crew member cannot come (sick, day off).
+-- [S10] Shooting days a crew member cannot come (sick, day off). unavailable_date is a foreign key to shooting_day.shoot_date.
 CREATE TABLE crew_unavailability (
     crew_member_id   INT           NOT NULL CONSTRAINT fk_cu_member REFERENCES crew_member(crew_member_id),
-    unavailable_date DATE          NOT NULL,
+    unavailable_date DATE          NOT NULL CONSTRAINT fk_cu_day REFERENCES shooting_day(shoot_date),
     reason           NVARCHAR(100) NULL,
     CONSTRAINT pk_crew_unavailability PRIMARY KEY (crew_member_id, unavailable_date)
 );

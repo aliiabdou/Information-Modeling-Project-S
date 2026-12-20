@@ -2,7 +2,7 @@
 
 This folder is the **bonus part** of the Information Modeling project (Idea 9, Scene 42). It is kept apart from the core project on purpose: the core deliverables (`Solution_Document.docx`, `diagrams/`, `sql/`, `outputs/`) are outside this folder and are not changed by the bonus.
 
-The bonus counts only if the core design is complete ("core first" rule). It reuses the 17 tables of `sql/01_schema.sql` with the same names, and every service and pattern points to a story paragraph [S1] to [S13] of `00_Story_Business_Case.md`.
+The bonus counts only if the core design is complete ("core first" rule). It reuses the 17 tables of `sql/01_schema.sql` with the same names, and every service and pattern points to a story paragraph [S1] to [S14] of `00_Story_Business_Case.md`.
 
 ## Files
 

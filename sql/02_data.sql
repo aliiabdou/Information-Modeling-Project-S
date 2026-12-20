@@ -1,5 +1,5 @@
 -- 02_data.sql: sample data. The film, the people and all dates are fictional.
--- The sample is the first 15 shooting days (2027-03-01 to 2027-03-15) and 20 of the 120 scenes.
+-- [S14] What is ready today: the first 15 of the 40 shooting days (2027-03-01 to 2027-03-15) and 20 of the 120 scenes.
 -- Days 1 to 8 are fully planned. Days 9 to 15 exist with a DRAFT call sheet, but no scene is scheduled on them yet.
 -- Awkward cases on purpose (each is used by a query in 04_queries.sql):
 --   * scene 42 is shot on two days (day 2 and day 6)                       [S7]
@@ -88,13 +88,6 @@ INSERT INTO scene_character (scene_id, character_id) VALUES
 (19,1),(19,10),(19,4),
 (20,1),(20,4),(20,2);
 
-INSERT INTO actor_unavailability (actor_id, unavailable_date, reason) VALUES
-(3, '2027-03-03', N'TV series shoot'),
-(3, '2027-03-06', N'TV series shoot'),
-(5, '2027-03-08', N'Theatre matinee'),
-(2, '2027-03-12', N'Festival appearance'),
-(2, '2027-03-13', N'Festival appearance');
-
 INSERT INTO location (location_id, location_name, city, travel_min_from_base) VALUES
 (1, N'Studio Misr - Stage 2',     N'Giza',       0),
 (2, N'Ramses Railway Station',    N'Cairo',     35),
@@ -149,6 +142,13 @@ INSERT INTO shooting_day (shooting_day_id, day_number, shoot_date, crew_call_tim
 (13, 13, '2027-03-13', '06:30'),
 (14, 14, '2027-03-14', '07:00'),
 (15, 15, '2027-03-15', '05:30');
+
+INSERT INTO actor_unavailability (actor_id, unavailable_date, reason) VALUES
+(3, '2027-03-03', N'TV series shoot'),
+(3, '2027-03-06', N'TV series shoot'),
+(5, '2027-03-08', N'Theatre matinee'),
+(2, '2027-03-12', N'Festival appearance'),
+(2, '2027-03-13', N'Festival appearance');
 
 INSERT INTO scene_schedule (scene_schedule_id, scene_id, shooting_day_id, location_id, start_time, status) VALUES
 -- day 1: all apartment scenes together, out of script order

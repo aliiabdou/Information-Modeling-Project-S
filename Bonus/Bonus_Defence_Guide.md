@@ -1,6 +1,6 @@
 # Bonus defence guide (Scene 42 system design)
 
-Short answers. Any member may be asked about any service or pattern, so everyone should read all of it together with `Bonus_System_Design.docx`. The tags [S1] to [S13] are the story paragraphs in `00_Story_Business_Case.md`.
+Short answers. Any member may be asked about any service or pattern, so everyone should read all of it together with `Bonus_System_Design.docx`. The tags [S1] to [S14] are the story paragraphs in `00_Story_Business_Case.md`.
 
 ## Services
 
@@ -17,7 +17,7 @@ A: Yes, all 17: Script & Cast 6, Locations & Permits 2, Scheduling 4, Crew 3, Pr
 A: The cast link is the column actor_id in film_character (decision D1). Splitting them would put one foreign key across two services for a fact that casting owns alone.
 
 **Q: What happens to foreign keys between services?**
-A: Some foreign keys cross a service border, for example scene_schedule.scene_id -> scene and scene_schedule.location_id -> location. SQL Server cannot check a foreign key into another database, so they become plain ID columns. The service checks them with a call (Scheduling asks Locations & Permits) or with a local copy filled by events (the cast copy in Scheduling).
+A: Some foreign keys cross a service border, for example scene_schedule.scene_id -> scene, scene_schedule.location_id -> location, and actor_unavailability / crew_unavailability.unavailable_date -> shooting_day.shoot_date. SQL Server cannot check a foreign key into another database, so they become plain ID columns. The service checks them with a call (Scheduling asks Locations & Permits) or with a local copy filled by events (the cast copy in Scheduling; Script & Cast and Crew keep the list of shooting days that Scheduling publishes).
 
 ## Architecture and communication
 

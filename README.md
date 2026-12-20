@@ -6,7 +6,7 @@
 
 The whole project (core + bonus) is told as one story, so every design choice can be traced back to the business case. The film, the company and all people are fictional.
 
-**Start here:** [`00_Story_Business_Case.md`](00_Story_Business_Case.md). Tables, decisions and queries point to a paragraph tag, [S1] to [S13], in that story.
+**Start here:** [`00_Story_Business_Case.md`](00_Story_Business_Case.md). Tables, decisions and queries point to a paragraph tag, [S1] to [S14], in that story.
 
 ## Contents
 

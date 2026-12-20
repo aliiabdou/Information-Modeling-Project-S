@@ -26,10 +26,10 @@ E = {
     "CALL SHEET":       (1400, 680, "B", ["call_sheet_id (PK)", "day (unique)", "status, last_updated"], "S9"),
     "CREW ROLE":        (1800, 680, "C", ["crew_role_id (PK)", "role_name, is_essential"], "S10"),
     "ACTOR":            (180, 960, "A", ["actor_id (PK)", "full_name, phone"], "S3"),
-    "CALL SHEET LINE":  (1400, 960, "B", ["call sheet, actor (PK)", "call_time"], "S9"),
+    "CALL SHEET LINE":  (1400, 1200, "B", ["call sheet, actor (PK)", "call_time"], "S9"),
     "CREW MEMBER":      (1800, 960, "C", ["crew_member_id (PK)", "full_name, crew_role"], "S10"),
-    "ACTOR UNAVAILABILITY": (180, 1200, "A", ["actor, date (PK)", "reason"], "S4"),
-    "CREW UNAVAILABILITY":  (1800, 1200, "C", ["crew member, date (PK)", "reason"], "S10"),
+    "ACTOR UNAVAILABILITY": (560, 915, "A", ["actor, date (PK)", "date = a shoot_date", "reason"], "S4"),
+    "CREW UNAVAILABILITY":  (1800, 1200, "C", ["crew member, date (PK)", "date = a shoot_date", "reason"], "S10"),
 }
 
 # (parent, child, parent end (min,max), child end (min,max), dashed = optional for the child)
@@ -40,6 +40,7 @@ R = [
     ("FILM CHARACTER", "SCENE CHARACTER", "1..1", "0..*", False),
     ("SCENE", "SCENE CHARACTER", "1..1", "1..*", False),
     ("ACTOR", "ACTOR UNAVAILABILITY", "1..1", "0..*", False),
+    ("SHOOTING DAY", "ACTOR UNAVAILABILITY", "1..1", "0..*", False),
     ("SCENE", "SCENE SCHEDULE", "1..1", "0..*", False),
     ("LOCATION", "SCENE SCHEDULE", "1..1", "0..*", False),
     ("LOCATION", "PERMIT", "1..1", "0..*", False),
@@ -49,6 +50,7 @@ R = [
     ("ACTOR", "CALL SHEET LINE", "1..1", "0..*", False),
     ("CREW ROLE", "CREW MEMBER", "1..1", "1..*", False),
     ("CREW MEMBER", "CREW UNAVAILABILITY", "1..1", "0..*", False),
+    ("SHOOTING DAY", "CREW UNAVAILABILITY", "1..1", "0..*", False),
     ("SCENE", "SCENE EQUIPMENT", "1..1", "0..*", False),
     ("EQUIPMENT", "SCENE EQUIPMENT", "1..1", "0..*", False),
 ]
@@ -112,7 +114,7 @@ for name, (x, y, a, attrs, tag) in E.items():
     ax.text(x0 + w - 4, y0 + h - 4, "[" + tag.replace(" ", "][") + "]", fontsize=7.5, color="#6b7280",
             ha="right", va="bottom", zorder=7)
 
-ax.text(W / 2, 28, "Scene 42 (simple): Conceptual E-R diagram (crow's foot, cardinality + participation at both ends)",
+ax.text(W / 2, 28, "Scene 42: Conceptual E-R diagram (crow's foot, cardinality + participation at both ends)",
         fontsize=16, fontweight="bold", ha="center")
 ax.text(W / 2, 62, "Outer symbol = cardinality (bar = one, crow's foot = many).  Inner symbol = participation (bar = mandatory, "
         "circle = optional).  Red min..max = the same, in numbers.  Dashed line = optional for the child.  [Sx] = story paragraph.",

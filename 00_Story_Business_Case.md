@@ -32,6 +32,8 @@ The film, the company and every person in it are fictional.
 
 **[S13] The question that started this project.** On the evening of day 6, Hana Samir (Salma) calls: she is sick and cannot come on 7 and 8 March. Nour asks: *"Which scenes can we still shoot on those days, which must move, and whose call sheet do we change?"* Today this takes the AD two hours with paper and phone calls. The database must answer it in seconds.
 
+**[S14] What is in the database today.** The project starts while preparation is still going on, so the database holds what is ready now, and the script row keeps the targets (120 scenes, 40 days). The script supervisor has broken down 20 of the 120 scenes so far. The AD has fixed the dates of the first 15 of the 40 shooting days (1 to 15 March 2027): days 1 to 8 are fully planned, with 20 schedule rows for 19 different scenes (scene 42 has two rows, and scene 77 has no date yet), and days 9 to 15 have a date, a crew call and an empty DRAFT call sheet. 12 characters are written; 11 of them are cast with 10 actors (Laila Hosny plays two, and the ticket inspector is not cast yet). The location manager has scouted 15 places and holds 17 permits for them. The crew is 12 people in 10 jobs, and the props team has listed 18 items.
+
 ---
 
 ## What the client needs (the three required questions)
@@ -50,13 +52,14 @@ The film, the company and every person in it are fictional.
 | [S1] film | script | 120 scenes / 40 days as columns | |
 | [S2] scenes | scene | INT/EXT and DAY/DUSK/NIGHT checks; scene number unique per script | Q8 |
 | [S3] cast | actor, film_character, scene_character | actor_id in film_character, NULL while not cast | Q1, Q9 |
-| [S4] busy days | actor_unavailability | store only the days NOT free | Q4, Q5 |
+| [S4] busy days | actor_unavailability | store only the shooting days NOT free (date -> shooting_day) | Q4, Q5 |
 | [S5] permits | location, permit | status ACTIVE/PENDING/REVOKED; valid_to >= valid_from | Q2, Q2b |
 | [S6] travel | location.travel_min_from_base | one number per place, from the base | Q8 |
 | [S7] out of order | shooting_day, scene_schedule | location chosen per schedule row; (scene, day) unique so a scene can span two days | Q8 |
 | [S8] changes | scene_schedule.status | PLANNED/SHOT/POSTPONED/CANCELLED | Q9 |
 | [S9] call sheet | call_sheet, call_sheet_line | one sheet per day; REVISED; trigger blocks calling a busy actor | Q7 |
-| [S10] crew | crew_role, crew_member, crew_unavailability | is_essential | Q6 |
+| [S10] crew | crew_role, crew_member, crew_unavailability | is_essential; days off -> shooting_day | Q6 |
 | [S11] equipment | equipment, scene_equipment | quantity > 0 | Q10 |
 | [S12] continuity | equipment.needs_continuity, scene_equipment.continuity_note | only props and costumes can be continuity items | Q3, Q3b |
 | [S13] the question | (all of the above) | sp_actor_unavailable | Q4 |
+| [S14] the database today | script (targets) and every table (what is ready now) | 20 of 120 scenes, 15 of 40 days | COUNT on any table |

@@ -1,5 +1,5 @@
 """Draws diagrams/relational_model_A.png, _B.png, _C.png: the logical model in relational notation.
-Underlined = primary key, * = foreign key, arrow = FK -> referenced PK. Same style as the full version.
+Underlined = primary key, * = foreign key, arrow = FK -> referenced key (PK or unique).
 Run: python draw_relational.py  (needs matplotlib)."""
 import os
 import matplotlib
@@ -24,7 +24,7 @@ T = {
     "FILM_CHARACTER": [("character_id", 1, 0), ("script_id", 0, 1), ("character_name", 0, 0), ("actor_id", 0, 1)],
     "ACTOR": [("actor_id", 1, 0), ("full_name", 0, 0), ("phone", 0, 0)],
     "SCENE_CHARACTER": [("scene_id", 1, 1), ("character_id", 1, 1)],
-    "ACTOR_UNAVAILABILITY": [("actor_id", 1, 1), ("unavailable_date", 1, 0), ("reason", 0, 0)],
+    "ACTOR_UNAVAILABILITY": [("actor_id", 1, 1), ("unavailable_date", 1, 1), ("reason", 0, 0)],
     "LOCATION": [("location_id", 1, 0), ("location_name", 0, 0), ("city", 0, 0), ("travel_min_from_base", 0, 0)],
     "PERMIT": [("permit_id", 1, 0), ("location_id", 0, 1), ("permit_number", 0, 0), ("valid_from", 0, 0), ("valid_to", 0, 0), ("status", 0, 0)],
     "SHOOTING_DAY": [("shooting_day_id", 1, 0), ("day_number", 0, 0), ("shoot_date", 0, 0), ("crew_call_time", 0, 0)],
@@ -34,7 +34,7 @@ T = {
     "CALL_SHEET_LINE": [("call_sheet_id", 1, 1), ("actor_id", 1, 1), ("call_time", 0, 0)],
     "CREW_ROLE": [("crew_role_id", 1, 0), ("role_name", 0, 0), ("is_essential", 0, 0)],
     "CREW_MEMBER": [("crew_member_id", 1, 0), ("full_name", 0, 0), ("crew_role_id", 0, 1)],
-    "CREW_UNAVAILABILITY": [("crew_member_id", 1, 1), ("unavailable_date", 1, 0), ("reason", 0, 0)],
+    "CREW_UNAVAILABILITY": [("crew_member_id", 1, 1), ("unavailable_date", 1, 1), ("reason", 0, 0)],
     "EQUIPMENT": [("equipment_id", 1, 0), ("equipment_name", 0, 0), ("equipment_type", 0, 0), ("needs_continuity", 0, 0)],
     "SCENE_EQUIPMENT": [("scene_id", 1, 1), ("equipment_id", 1, 1), ("quantity", 0, 0), ("continuity_note", 0, 0)],
 }
@@ -46,6 +46,7 @@ FK = {
     ("SCENE_CHARACTER", "scene_id"): ("SCENE", "scene_id"),
     ("SCENE_CHARACTER", "character_id"): ("FILM_CHARACTER", "character_id"),
     ("ACTOR_UNAVAILABILITY", "actor_id"): ("ACTOR", "actor_id"),
+    ("ACTOR_UNAVAILABILITY", "unavailable_date"): ("SHOOTING_DAY", "shoot_date"),
     ("PERMIT", "location_id"): ("LOCATION", "location_id"),
     ("SCENE_SCHEDULE", "scene_id"): ("SCENE", "scene_id"),
     ("SCENE_SCHEDULE", "shooting_day_id"): ("SHOOTING_DAY", "shooting_day_id"),
@@ -55,15 +56,17 @@ FK = {
     ("CALL_SHEET_LINE", "actor_id"): ("ACTOR", "actor_id"),
     ("CREW_MEMBER", "crew_role_id"): ("CREW_ROLE", "crew_role_id"),
     ("CREW_UNAVAILABILITY", "crew_member_id"): ("CREW_MEMBER", "crew_member_id"),
+    ("CREW_UNAVAILABILITY", "unavailable_date"): ("SHOOTING_DAY", "shoot_date"),
     ("SCENE_EQUIPMENT", "scene_id"): ("SCENE", "scene_id"),
     ("SCENE_EQUIPMENT", "equipment_id"): ("EQUIPMENT", "equipment_id"),
 }
 AREAS = {
-    "A": ("Script & Cast", ["SCRIPT", "SCENE", "FILM_CHARACTER", "ACTOR", "SCENE_CHARACTER", "ACTOR_UNAVAILABILITY"], []),
+    "A": ("Script & Cast", ["SCRIPT", "SCENE", "FILM_CHARACTER", "ACTOR", "SCENE_CHARACTER", "ACTOR_UNAVAILABILITY"],
+          [("SHOOTING_DAY", "shoot_date")]),
     "B": ("Places & Schedule", ["LOCATION", "PERMIT", "SHOOTING_DAY", "SCENE_SCHEDULE", "CALL_SHEET", "CALL_SHEET_LINE"],
           [("SCENE", "scene_id"), ("ACTOR", "actor_id")]),
     "C": ("Crew, Equipment & Continuity", ["CREW_ROLE", "CREW_MEMBER", "CREW_UNAVAILABILITY", "EQUIPMENT", "SCENE_EQUIPMENT"],
-          [("SCENE", "scene_id")]),
+          [("SCENE", "scene_id"), ("SHOOTING_DAY", "shoot_date")]),
 }
 
 def draw(area):
@@ -100,16 +103,16 @@ def draw(area):
     lane0 = maxx + 40
     width = lane0 + 24 * len(links) + 40
     ttl = (f"Logical model (relational notation), Area {area}: {title}.   Underlined = primary key,  "
-           "* = foreign key,  arrow = FK \u2192 referenced PK")
+           "* = foreign key,  arrow = FK \u2192 referenced key")
     width = max(width, left + tw(ttl) * 15 / FS * 1.08 + 40)
 
     fig = plt.figure(figsize=(width / 72, height / 72), dpi=72)
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, width); ax.set_ylim(height, 0); ax.axis("off")
     ax.text(left, 40, f"Logical model (relational notation), Area {area}: {title}.   Underlined = primary key,  "
-            "* = foreign key,  arrow = FK → referenced PK", fontsize=15, fontweight="bold", va="center")
+            "* = foreign key,  arrow = FK → referenced key (PK or unique)", fontsize=15, fontweight="bold", va="center")
     for kind, t, name_y, cl, cy in layout:
         grey = kind == "ref"
-        ax.text(left, name_y, t + ("   (shown for reference, defined in Area A)" if grey else ""),
+        ax.text(left, name_y, t + (f"   (shown for reference, defined in Area {next(k for k, v in AREAS.items() if t in v[1])})" if grey else ""),
                 fontsize=11 if grey else 14, fontweight="normal" if grey else "bold",
                 color="#6b7280" if grey else "#111827", va="center")
         for label, pk, fk, x, w in cl:
