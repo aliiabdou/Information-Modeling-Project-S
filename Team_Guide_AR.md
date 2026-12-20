@@ -28,7 +28,7 @@
 1. **ليه الـ location في scene_schedule مش في scene؟** لأن "EXT. ALEXANDRIA STATION" بيتصور في رمسيس في القاهرة، والمكان بيتحدد وقت التخطيط [S7].
 2. **ليه scene_schedule ليه id خاص بيه؟** مشهد 42 بيتصور على يومين، فالـ scene_id لوحده مش unique، بس (scene_id, shooting_day_id) unique [S7].
 3. **ليه actor_id في film_character ممكن يبقى NULL؟** لأن الأدوار الصغيرة بيتعمل لها casting متأخر، وإحنا لازم نعمل الجدول قبلها (Ticket inspector) [S3].
-4. **ليه بتخزنوا الأيام المشغولة بس؟** ده اللي الـ agents بيبعتوه، و10 ممثلين × 40 يوم = 400 صف معظمهم "فاضي" ملهمش لازمة [S4].
+4. **ليه بتخزنوا الأيام المشغولة بس؟** ده اللي الـ agents بيبعتوه، و15 ممثل × 40 يوم = 600 صف معظمهم "فاضي" ملهمش لازمة [S4].
 5. **إمتى التصريح يعتبر expired؟** لو مفيش permit حالته ACTIVE وتواريخه بتغطي اليوم ده. فده بيمسك المنتهي، والـ PENDING، والـ REVOKED (Q2 و Q2b) [S5].
 6. **ليه studio ليها permit؟** عقد إيجار الاستوديو بنعامله زي التصريح عشان نفس الـ query تشيك على كل الأماكن [S5].
 7. **الـ continuity item فين؟** هو equipment عليه needs_continuity = 1، وشكله في كل مشهد في continuity_note. وفيه CHECK بيمنع إن عربية مثلًا تبقى continuity item [S12].

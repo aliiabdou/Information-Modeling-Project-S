@@ -50,7 +50,12 @@ INSERT INTO actor (actor_id, full_name, phone) VALUES
 ( 7, N'Rana Magdy',    '0100-000-0007'),
 ( 8, N'Omar Kassem',   '0100-000-0008'),
 ( 9, N'Ziad Nabil',    '0100-000-0009'),
-(10, N'Nadia Farid',   '0100-000-0010');
+(10, N'Nadia Farid',   '0100-000-0010'),
+(11, N'Wael Shawky',   '0100-000-0011'),
+(12, N'Medhat Saleh',  '0100-000-0012'),
+(13, N'Ihab Tawfik',   '0100-000-0013'),
+(14, N'Gamal Selim',   '0100-000-0014'),
+(15, N'Soha Ezzat',    '0100-000-0015');
 
 INSERT INTO film_character (character_id, script_id, character_name, actor_id) VALUES
 ( 1, 1, N'Karim',                  1),
@@ -64,7 +69,12 @@ INSERT INTO film_character (character_id, script_id, character_name, actor_id) V
 ( 9, 1, N'Karim (stunt double)',   9),
 (10, 1, N'Nurse Mona',            10),
 (11, 1, N'Old woman on the train', 4),     -- same actor as Umm Karim
-(12, 1, N'Ticket inspector',    NULL);     -- not cast yet
+(12, 1, N'Ticket inspector',    NULL),     -- not cast yet
+(13, 1, N'Doctor Fathy',          11),
+(14, 1, N'Hospital guard',        12),
+(15, 1, N'Officer Sabry',         13),
+(16, 1, N'Cellmate',              14),
+(17, 1, N'Lawyer Hoda',           15);
 
 INSERT INTO scene_character (scene_id, character_id) VALUES
 (1,1),(1,4),
@@ -73,7 +83,7 @@ INSERT INTO scene_character (scene_id, character_id) VALUES
 (4,2),(4,7),
 (5,1),(5,2),(5,3),
 (6,5),(6,1),
-(7,5),(7,3),
+(7,5),(7,3),(7,15),(7,16),(7,17),
 (8,1),(8,2),
 (9,3),(9,5),
 (10,1),(10,9),(10,3),
@@ -85,7 +95,7 @@ INSERT INTO scene_character (scene_id, character_id) VALUES
 (16,1),(16,2),
 (17,2),(17,7),(17,10),
 (18,1),(18,2),
-(19,1),(19,10),(19,4),
+(19,1),(19,10),(19,4),(19,13),(19,14),
 (20,1),(20,4),(20,2);
 
 INSERT INTO location (location_id, location_name, city, travel_min_from_base) VALUES
@@ -225,15 +235,18 @@ INSERT INTO crew_member (crew_member_id, full_name, crew_role_id) VALUES
 ( 1, N'Mostafa Reda',  1),
 ( 2, N'Heba Sameh',    2),
 ( 3, N'Khaled Wagdy',  3),
-( 4, N'Nour Ashraf',   4),
+( 4, N'Nader Ashraf',  4),
 ( 5, N'Samir Lotfy',   4),
 ( 6, N'Dalia Farouk',  5),
 ( 7, N'Adel Zaki',     6),
 ( 8, N'Yara Nabil',    7),
 ( 9, N'Rania Soliman', 8),
 (10, N'Tarek Hamdy',   9),
-(11, N'Laila Mansour',10),
-(12, N'Karim Hegazy',  2);
+(11, N'Reem Mansour', 10),
+(12, N'Hossam Hegazy', 2),
+(13, N'Hany Ragab',    6),
+(14, N'Sally Fawzy',   8),
+(15, N'Bassem Eid',    4);
 
 INSERT INTO crew_unavailability (crew_member_id, unavailable_date, reason) VALUES
 (5, '2027-03-02', N'Day off'),          -- second camera operator covers
